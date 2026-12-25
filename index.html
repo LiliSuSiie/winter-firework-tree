@@ -33,10 +33,23 @@ h1{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:5
 .english{font-family:Georgia,serif;font-style:italic;font-size:clamp(20px,2.05vw,34px);color:#e3b894;letter-spacing:.01em}
 .description{max-width:350px;color:#e6c8b2;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:clamp(21px,2vw,32px);line-height:1.65;letter-spacing:.045em;margin:18px 0 25px}
 .music{display:flex;align-items:center;gap:13px;padding:12px 13px;border:1px solid var(--line);background:rgba(62,34,31,.45);border-radius:16px;max-width:340px;backdrop-filter:blur(8px)}
-.music-panel{margin-top:26px}
-.music-text{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap;color:#ebc5a6;font-size:15px;letter-spacing:.06em}
-.music-text button{padding:2px 0;border:0;background:transparent;color:var(--gold);font-size:14px;text-decoration:underline;text-underline-offset:4px}
-.music-note{color:#ad8978;font-size:11px;letter-spacing:.04em}
+.greeting{font-size:clamp(32px,3.5vw,62px);line-height:1.25;letter-spacing:.045em;margin:22px 0 8px}
+.music-panel{margin-top:26px;max-width:380px}
+.player-card{background:rgba(35,31,39,.48);border:1px solid rgba(234,197,170,.17);border-radius:18px;padding:17px 18px 13px;backdrop-filter:blur(12px);color:#ead9cd;text-align:left}
+.track-title{font-size:19px;font-weight:600;letter-spacing:.05em}
+.track-artist{font-size:13px;color:#bfa99e;margin-top:4px}
+.seek{appearance:none;-webkit-appearance:none;display:block;width:100%;height:4px;border-radius:4px;background:linear-gradient(to right,#f0bb83 var(--progress,0%),#735b56 var(--progress,0%));margin:18px 0 0;cursor:pointer}
+.seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#ffe1bc;box-shadow:0 0 8px #eeb17b77}
+.seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#ffe1bc}
+.times{display:flex;justify-content:space-between;font:11px Georgia,serif;color:#bfa99e;margin-top:8px;font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.controls button{border:0;background:transparent;color:#dcc6b8;width:36px;height:36px;display:grid;place-items:center;padding:5px;border-radius:50%}
+.controls button:hover,.controls button[aria-pressed="true"]{color:var(--gold)}
+.controls svg{width:21px;height:21px}
+.controls .play-control{width:43px;height:43px;color:#ffe3c4}
+.controls .play-control svg{width:27px;height:27px}
+.filled{fill:currentColor;stroke:none}
+.track-list{border-top:1px solid var(--line);padding-top:10px;margin-top:8px;color:#d6b59e;font-size:13px}
 audio{display:none}
 .disc{width:43px;height:43px;border-radius:50%;background:repeating-radial-gradient(circle,#4e2d28 0 2px,#815542 3px 4px,#3c2422 5px 7px);border:1px solid #986348;display:grid;place-items:center;flex:none}
 .disc:after{content:"";width:9px;height:9px;border-radius:50%;background:#e5ab75;box-shadow:0 0 9px #ed9a60}
@@ -68,15 +81,17 @@ dialog a{color:var(--gold);font-size:13px}
 @media(max-width:760px){
  header{height:65px;margin:0 6%}.brand{font-size:13px;gap:8px}.brandmark{width:29px;height:29px}.share{padding:8px 12px;font-size:12px}
  main{display:flex;flex-direction:column;margin:0 6%;min-height:0;align-items:stretch}
- .stage{order:0;height:clamp(400px,65svh,650px);min-height:0;margin:0 -4%}
+ .stage{order:0;height:clamp(370px,57svh,600px);min-height:0;margin:0 -4%}
  .copy{order:1;padding:0 0 22px;text-align:center}
  .eyebrow{justify-content:center;font-size:9px}.eyebrow:after{content:"";height:1px;width:22px;background:var(--gold)}.eyebrow:before{width:22px}
  h1{font-size:clamp(42px,11vw,70px);margin:9px 0 3px;line-height:1.15}
  .english{font-size:19px}.description{font-size:13px;margin:10px auto 15px;max-width:290px;line-height:1.7}
  .music{margin:auto;text-align:left;padding:8px 11px}.disc{width:36px;height:36px}.round{width:34px;height:34px}
- .copy .eyebrow,.copy .description,.copy .english{display:none}
- .music-panel{margin:2px auto 18px;text-align:center}
- .music-text{justify-content:center;gap:12px}
+ .copy .eyebrow,.copy .english{display:none}
+ .greeting{font-size:clamp(27px,7.8vw,42px);margin:0 0 4px}
+ .description{font-size:15px;margin:0 auto 12px;max-width:none}
+ .music-panel{margin:8px auto 8px;text-align:left;max-width:380px}
+ .player-card{padding:13px 15px 9px}
  .stage-label{top:15px;right:7px;font-size:8px}.stage-index{bottom:12px;font-size:8px}.stage-tools{bottom:8px;right:4px}.tool{width:31px;height:31px}
  footer{height:45px;margin:0 6%;font-size:9px}
 }
@@ -92,12 +107,22 @@ dialog a{color:var(--gold);font-size:13px}
 <main>
  <section class="copy">
   <div class="eyebrow">CHRISTMAS NIGHT</div>
-  <p class="description">让细碎的烟火在冬夜里盛开。<br>这一树星光，送给此刻的你。</p>
+  <h1 class="greeting">圣诞快乐王王！</h1>
+  <p class="description">把冬天裹进毛茸茸的歌里</p>
   <div class="music-panel">
-   <div class="music-text">
-    <span>圣诞结 · 陈奕迅</span>
-    <button id="musicToggle" type="button" aria-label="播放圣诞结片段">播放</button>
-    <span class="music-note">音频片段循环</span>
+   <div class="player-card">
+    <div class="track-title">圣诞结</div>
+    <div class="track-artist">陈奕迅 · 音频片段</div>
+    <input class="seek" id="seek" type="range" min="0" max="10.37932" step="0.01" value="0" aria-label="播放进度">
+    <div class="times"><span id="elapsed">00:00</span><span id="duration">00:10</span></div>
+    <div class="controls">
+     <button id="repeat" type="button" aria-label="单曲循环" aria-pressed="true" title="单曲循环"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 8M19 3v5h-5"/><path d="M11 10l2-1v6m-2 0h3"/></svg></button>
+     <button id="previous" type="button" aria-label="从头播放" title="从头播放"><svg viewBox="0 0 24 24" class="filled"><path d="M5 5h2v14H5zm3 7 12-7v14z"/></svg></button>
+     <button id="musicToggle" class="play-control" type="button" aria-label="播放圣诞结片段"><svg viewBox="0 0 24 24" class="filled"><path id="playShape" d="M7 4 21 12 7 20Z"/></svg></button>
+     <button id="next" type="button" aria-label="重新播放当前片段" title="重新播放当前片段"><svg viewBox="0 0 24 24" class="filled"><path d="M17 5h2v14h-2zM5 5l12 7-12 7z"/></svg></button>
+     <button id="listToggle" type="button" aria-label="歌曲列表" aria-expanded="false" title="歌曲列表"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path class="filled" d="M3 4l5 2-5 3z"/></svg></button>
+    </div>
+    <div class="track-list" id="trackList" hidden>圣诞结 / 陈奕迅</div>
    </div>
    <audio id="song" src="./shengdanjie.m4a" preload="auto" loop></audio>
   </div>
@@ -183,7 +208,7 @@ function makeFoliage(){
 }
 function geometry(){
  const h=Math.min(H*.70,W*1.05),cx=W*.50,top=H*.12,base=top+h;
- return {h,cx,top,base,rad:Math.min(W*.36,h*.42)};
+ return {h,cx,top,base,rad:Math.min(W*.25,h*.29)};
 }
 function position(e,g){
  const x=e.x*rotC-e.z*rotS,z=e.x*rotS+e.z*rotC,p=1/(1+z*.12);
@@ -268,13 +293,13 @@ function draw(dt){
   const t=p.age/p.life,e=p.e,pos=position(e,g),scale=g.h*p.size*(.66+.34*e.t);
   const fade=Math.pow(1-t,1.35)*(.75+.25*Math.sin(p.seed+t*18));
   const spread=1-Math.pow(1-t,2),fall=t*t*scale*1.35;
-  const x=pos.x+p.vx*scale*spread,y=pos.y+p.vy*scale*spread+fall;
+  const x=pos.x+p.vx*scale*spread*.72,y=pos.y+p.vy*scale*spread+fall;
   ctx.globalAlpha=Math.min(1,Math.max(0,fade*(1.15+.20*e.z)));
   ctx.strokeStyle=p.color;ctx.lineWidth=Math.max(.85,g.h/620);
   ctx.beginPath();
   for(let k=0;k<=5;k++){
    const u=Math.max(0,t-(1-t*.25)*.36*(1-k/5));
-   const sp=1-(1-u)*(1-u),xx=pos.x+p.vx*scale*sp,yy=pos.y+p.vy*scale*sp+u*u*scale*1.35;
+   const sp=1-(1-u)*(1-u),xx=pos.x+p.vx*scale*sp*.72,yy=pos.y+p.vy*scale*sp+u*u*scale*1.35;
    if(k===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
   }
   ctx.stroke();
@@ -302,10 +327,22 @@ document.getElementById('renew').onclick=()=>{setup();draw(0)};
 new ResizeObserver(()=>{setup();draw(0)}).observe(canvas);
 setup();draw(0);syncPause();requestAnimationFrame(frame);
 const song=document.getElementById('song'),musicToggle=document.getElementById('musicToggle');
+const seek=document.getElementById('seek'),repeat=document.getElementById('repeat');
+function formatTime(s){
+ if(!Number.isFinite(s))return '00:00';
+ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+}
+function syncProgress(){
+ const duration=Number.isFinite(song.duration)?song.duration:10.37932;
+ seek.max=duration;seek.value=song.currentTime;
+ seek.style.setProperty('--progress',(song.currentTime/duration*100)+'%');
+ document.getElementById('elapsed').textContent=formatTime(song.currentTime);
+ document.getElementById('duration').textContent=formatTime(duration);
+}
 function syncMusic(){
  const playing=!song.paused&&!song.ended;
- musicToggle.textContent=playing?'暂停':'播放';
  musicToggle.setAttribute('aria-label',playing?'暂停圣诞结片段':'播放圣诞结片段');
+ document.getElementById('playShape').setAttribute('d',playing?'M7 5h4v14H7zm6 0h4v14h-4z':'M7 4 21 12 7 20Z');
 }
 musicToggle.onclick=()=>{
  if(song.paused)song.play().catch(syncMusic);else song.pause();
@@ -313,6 +350,21 @@ musicToggle.onclick=()=>{
 song.addEventListener('play',syncMusic);
 song.addEventListener('pause',syncMusic);
 song.addEventListener('ended',syncMusic);
+song.addEventListener('timeupdate',syncProgress);
+song.addEventListener('loadedmetadata',syncProgress);
+seek.addEventListener('input',()=>{if(Number.isFinite(song.duration)){song.currentTime=Number(seek.value);syncProgress()}});
+repeat.onclick=()=>{
+ song.loop=!song.loop;repeat.setAttribute('aria-pressed',String(song.loop));
+ repeat.title=song.loop?'单曲循环':'开启单曲循环';
+};
+function restartSong(){song.currentTime=0;syncProgress();song.play().catch(syncMusic)}
+document.getElementById('previous').onclick=restartSong;
+document.getElementById('next').onclick=restartSong;
+document.getElementById('listToggle').onclick=()=>{
+ const list=document.getElementById('trackList'),button=document.getElementById('listToggle');
+ list.hidden=!list.hidden;button.setAttribute('aria-expanded',String(!list.hidden));
+};
+syncProgress();
 song.play().catch(syncMusic);
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
