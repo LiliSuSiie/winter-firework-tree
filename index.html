@@ -41,6 +41,7 @@ h1{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:5
 .apple-link{display:inline-flex;align-items:center;gap:8px;margin-top:15px;color:var(--gold);font-size:14px;text-decoration:none}
 .apple-link:hover{text-decoration:underline;text-underline-offset:4px}
 .apple-link svg{width:17px;height:17px}
+.background-toggle{border:0;background:transparent;color:#e9c6a9;font-size:13px;padding:4px 0;margin-left:12px;text-decoration:underline;text-underline-offset:4px}
 .seek{appearance:none;-webkit-appearance:none;display:block;width:100%;height:4px;border-radius:4px;background:linear-gradient(to right,#f0bb83 var(--progress,0%),#735b56 var(--progress,0%));margin:18px 0 0;cursor:pointer}
 .seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#ffe1bc;box-shadow:0 0 8px #eeb17b77}
 .seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#ffe1bc}
@@ -118,7 +119,9 @@ dialog a{color:var(--gold);font-size:13px}
     <a class="apple-link" href="https://music.apple.com/us/song/542922100" target="_blank" rel="noopener noreferrer">
      <svg viewBox="0 0 24 24" class="filled"><path d="M7 4 21 12 7 20Z"/></svg>在 Apple Music 播放 ↗
     </a>
+    <button class="background-toggle" id="backgroundToggle" type="button">播放片段</button>
    </div>
+   <audio id="backgroundSong" src="./shengdanjie.m4a" preload="auto" autoplay loop></audio>
   </div>
  </section>
  <section class="stage" aria-label="由金红色烟花组成的动态圣诞树">
@@ -326,6 +329,18 @@ document.getElementById('pause').onclick=()=>{paused=!paused;syncPause()};
 document.getElementById('renew').onclick=()=>{setup();draw(0)};
 new ResizeObserver(()=>{setup();draw(0)}).observe(canvas);
 setup();draw(0);syncPause();requestAnimationFrame(frame);
+const backgroundSong=document.getElementById('backgroundSong');
+const backgroundToggle=document.getElementById('backgroundToggle');
+function syncBackgroundMusic(){
+ backgroundToggle.textContent=backgroundSong.paused?'播放片段':'暂停片段';
+}
+backgroundToggle.onclick=()=>{
+ if(backgroundSong.paused)backgroundSong.play().catch(syncBackgroundMusic);
+ else backgroundSong.pause();
+};
+backgroundSong.addEventListener('play',syncBackgroundMusic);
+backgroundSong.addEventListener('pause',syncBackgroundMusic);
+backgroundSong.play().catch(syncBackgroundMusic);
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
 let toastTimer;
