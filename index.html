@@ -200,12 +200,18 @@ function makeFoliage(){
   }
  }
 }
+const treeProfile=Float64Array.from({length:2049},(_,i)=>{
+ const t=Math.max(.055,i/2048*1.2);
+ const roundBase=1-.12*Math.max(0,Math.min(1,(t-.92)/.12));
+ return Math.pow(t,-.16)*(1+.12*Math.sin((t*5-.15)*Math.PI*2))*roundBase;
+});
 function geometry(){
- const h=Math.min(H*.70,W*1.05),cx=W*.50,top=H*.12,base=top+h;
- return {h,cx,top,base,rad:Math.min(W*.25,h*.29)};
+ const h=Math.min(H*.66,W*.92),cx=W*.50,top=H*.14,base=top+h;
+ return {h,cx,top,base,rad:Math.min(W*.35,h*.43)};
 }
 function position(e,g){
- const x=e.x*rotC-e.z*rotS,z=e.x*rotS+e.z*rotC,p=1/(1+z*.12);
+ const shape=treeProfile[Math.max(0,Math.min(2048,Math.round(e.t/1.2*2048)))];
+ const x=(e.x*rotC-e.z*rotS)*shape,z=(e.x*rotS+e.z*rotC)*shape,p=1/(1+z*.12);
  return {x:g.cx+x*g.rad*p,y:g.top+e.t*g.h+z*g.h*.035,depth:z};
 }
 function drawFoliage(g){
