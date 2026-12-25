@@ -33,13 +33,11 @@ h1{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:5
 .english{font-family:Georgia,serif;font-style:italic;font-size:clamp(20px,2.05vw,34px);color:#e3b894;letter-spacing:.01em}
 .description{max-width:350px;color:#e6c8b2;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:clamp(21px,2vw,32px);line-height:1.65;letter-spacing:.045em;margin:18px 0 25px}
 .music{display:flex;align-items:center;gap:13px;padding:12px 13px;border:1px solid var(--line);background:rgba(62,34,31,.45);border-radius:16px;max-width:340px;backdrop-filter:blur(8px)}
-.music-panel{max-width:340px;margin-top:24px}
-.music-panel .music{border-radius:16px 16px 0 0;border-bottom:0}
-.audio-wrap{height:80px;min-width:280px;overflow:hidden;background:#221315;border-radius:14px}
-.audio-wrap iframe,.audio-wrap #spotifyPlayer{display:block;width:100%;height:80px;border:0}
-.music-panel .music{border-radius:16px;margin-bottom:9px;border:1px solid var(--line)}
-.music-status{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 2px 0}
-.music-status a{color:var(--gold)}
+.music-panel{margin-top:26px}
+.music-text{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap;color:#ebc5a6;font-size:15px;letter-spacing:.06em}
+.music-text button{padding:2px 0;border:0;background:transparent;color:var(--gold);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.music-note{color:#ad8978;font-size:11px;letter-spacing:.04em}
+audio{display:none}
 .disc{width:43px;height:43px;border-radius:50%;background:repeating-radial-gradient(circle,#4e2d28 0 2px,#815542 3px 4px,#3c2422 5px 7px);border:1px solid #986348;display:grid;place-items:center;flex:none}
 .disc:after{content:"";width:9px;height:9px;border-radius:50%;background:#e5ab75;box-shadow:0 0 9px #ed9a60}
 .track{flex:1;min-width:0}
@@ -77,8 +75,8 @@ dialog a{color:var(--gold);font-size:13px}
  .english{font-size:19px}.description{font-size:13px;margin:10px auto 15px;max-width:290px;line-height:1.7}
  .music{margin:auto;text-align:left;padding:8px 11px}.disc{width:36px;height:36px}.round{width:34px;height:34px}
  .copy .eyebrow,.copy .description,.copy .english{display:none}
- .music-panel{margin:0 auto;max-width:420px;text-align:left}
- .music-status{font-size:11px}
+ .music-panel{margin:2px auto 18px;text-align:center}
+ .music-text{justify-content:center;gap:12px}
  .stage-label{top:15px;right:7px;font-size:8px}.stage-index{bottom:12px;font-size:8px}.stage-tools{bottom:8px;right:4px}.tool{width:31px;height:31px}
  footer{height:45px;margin:0 6%;font-size:9px}
 }
@@ -96,8 +94,12 @@ dialog a{color:var(--gold);font-size:13px}
   <div class="eyebrow">CHRISTMAS NIGHT</div>
   <p class="description">让细碎的烟火在冬夜里盛开。<br>这一树星光，送给此刻的你。</p>
   <div class="music-panel">
-   <div class="audio-wrap"><div id="spotifyPlayer"></div></div>
-   <p class="music-status" id="musicStatus" role="status">正在连接音乐播放器…</p>
+   <div class="music-text">
+    <span>圣诞结 · 陈奕迅</span>
+    <button id="musicToggle" type="button" aria-label="播放圣诞结片段">播放</button>
+    <span class="music-note">音频片段循环</span>
+   </div>
+   <audio id="song" src="./shengdanjie.m4a" preload="auto" loop></audio>
   </div>
  </section>
  <section class="stage" aria-label="由金红色烟花组成的动态圣诞树">
@@ -299,29 +301,19 @@ document.getElementById('pause').onclick=()=>{paused=!paused;syncPause()};
 document.getElementById('renew').onclick=()=>{setup();draw(0)};
 new ResizeObserver(()=>{setup();draw(0)}).observe(canvas);
 setup();draw(0);syncPause();requestAnimationFrame(frame);
-let musicController=null,musicReady=false;
-const status=document.getElementById('musicStatus');
-function musicFallback(message){
- status.textContent=message+' ';
- const link=document.createElement('a');link.href='https://music.apple.com/us/song/542922100';link.target='_blank';link.rel='noopener noreferrer';link.textContent='打开 Apple Music ↗';status.append(link);
+const song=document.getElementById('song'),musicToggle=document.getElementById('musicToggle');
+function syncMusic(){
+ const playing=!song.paused&&!song.ended;
+ musicToggle.textContent=playing?'暂停':'播放';
+ musicToggle.setAttribute('aria-label',playing?'暂停圣诞结片段':'播放圣诞结片段');
 }
-window.onSpotifyIframeApiReady=api=>{
- api.createController(document.getElementById('spotifyPlayer'),{
-  uri:'spotify:track:6Mlh55r1QAREXhJ0NuBbIE',width:'100%',height:80
- },controller=>{
-  musicController=controller;
-  controller.addListener('ready',()=>{
-   musicReady=true;status.textContent='如未自动播放，请点击音乐播放器的播放键。';
-   controller.play();
-  });
-  controller.addListener('playback_update',e=>{
-   status.textContent=e.data.isPaused?'已暂停 · 点击播放器继续收听':'正在播放 · 可随时暂停';
-  });
- });
+musicToggle.onclick=()=>{
+ if(song.paused)song.play().catch(syncMusic);else song.pause();
 };
-const api=document.createElement('script');api.src='https://open.spotify.com/embed/iframe-api/v1';
-api.onerror=()=>musicFallback('无法连接歌曲播放器。');document.head.append(api);
-setTimeout(()=>{if(!musicReady)musicFallback('音乐播放器暂时无法连接。')},12000);
+song.addEventListener('play',syncMusic);
+song.addEventListener('pause',syncMusic);
+song.addEventListener('ended',syncMusic);
+song.play().catch(syncMusic);
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
 let toastTimer;
