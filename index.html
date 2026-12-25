@@ -332,15 +332,26 @@ setup();draw(0);syncPause();requestAnimationFrame(frame);
 const backgroundSong=document.getElementById('backgroundSong');
 const backgroundToggle=document.getElementById('backgroundToggle');
 function syncBackgroundMusic(){
- backgroundToggle.textContent=backgroundSong.paused?'播放片段':'暂停片段';
+ backgroundToggle.textContent=backgroundSong.paused?'轻触开启音乐':'暂停音乐';
+}
+function startOnFirstInteraction(event){
+ if(event.target.closest('button,a,input,dialog'))return;
+ backgroundSong.play().catch(syncBackgroundMusic);
+}
+function clearMusicPrompt(){
+ document.removeEventListener('click',startOnFirstInteraction,true);
+ syncBackgroundMusic();
 }
 backgroundToggle.onclick=()=>{
  if(backgroundSong.paused)backgroundSong.play().catch(syncBackgroundMusic);
  else backgroundSong.pause();
 };
-backgroundSong.addEventListener('play',syncBackgroundMusic);
+backgroundSong.addEventListener('play',clearMusicPrompt);
 backgroundSong.addEventListener('pause',syncBackgroundMusic);
-backgroundSong.play().catch(syncBackgroundMusic);
+backgroundSong.play().catch(()=>{
+ syncBackgroundMusic();
+ document.addEventListener('click',startOnFirstInteraction,true);
+});
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
 let toastTimer;
